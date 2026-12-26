@@ -26,8 +26,12 @@ class TimeSlot(TimestampMixin, Base):
             name="uq_time_slot_day_time"
         ),
         CheckConstraint(
-            "day_of_week BETWEEN 0 AND 6",
+            "day_of_week BETWEEN 0 AND 5",
             name="ck_time_slot_day"
+        ),
+        CheckConstraint(
+            "start_time >= TIME '08:30:00' AND end_time <= TIME '17:30:00'",
+            name="ck_time_slot_university_hours"
         ),
         CheckConstraint(
             "end_time > start_time",

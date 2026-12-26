@@ -19,7 +19,7 @@ class TeacherAvailability(TimestampMixin, Base):
 
     __table_args__ = (
         CheckConstraint(
-            "day_of_week BETWEEN 0 AND 6",
+            "day_of_week BETWEEN 0 AND 5",
             name="ck_teacher_availability_day"
         ),
         CheckConstraint(
@@ -29,6 +29,10 @@ class TeacherAvailability(TimestampMixin, Base):
         CheckConstraint(
             "availability_type IN ('Available', 'Unavailable')",
             name="ck_teacher_availability_type"
+        ),
+        CheckConstraint(
+            "start_time >= TIME '08:30:00' AND end_time <= TIME '17:30:00'",
+            name="ck_teacher_availability_university_hours"
         ),
     )
 

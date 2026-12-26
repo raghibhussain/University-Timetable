@@ -20,7 +20,7 @@ class ScheduledSession(TimestampMixin, Base):
 
     __table_args__ = (
         CheckConstraint(
-            "day_of_week BETWEEN 0 AND 6",
+            "day_of_week BETWEEN 0 AND 5",
             name="ck_scheduled_session_day"
         ),
         CheckConstraint(
@@ -31,6 +31,10 @@ class ScheduledSession(TimestampMixin, Base):
             "session_type IN ('Lecture', 'Practical', 'Tutorial', "
             "'Seminar', 'Project', 'Other')",
             name="ck_scheduled_session_type"
+        ),
+        CheckConstraint(
+        "start_time >= TIME '08:30:00' AND end_time <= TIME '17:30:00'",
+        name="ck_scheduled_session_university_hours"
         ),
         Index(
             "ix_scheduled_session_timetable_day",
