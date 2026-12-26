@@ -17,3 +17,4 @@ from backend.app.models.teacher_availability import TeacherAvailability
 from backend.app.models.teacher_leave import TeacherLeave
 from backend.app.models.room_availability import RoomAvailability
 from backend.app.models.room_maintenance import RoomMaintenance
+from backend.app.models.timetable import Timetable

@@ -73,3 +73,6 @@ class AcademicTerm(TimestampMixin, Base):
     course_offerings: Mapped[list["CourseOffering"]] = relationship(
     back_populates="academic_term"
     )
+    timetables: Mapped[list["Timetable"]] = relationship(
+    back_populates="academic_term"
+    )
