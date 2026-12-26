@@ -1,6 +1,6 @@
 
 from sqlalchemy import String, Integer, CheckConstraint, UniqueConstraint, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base
 from backend.app.models.base import TimestampMixin
@@ -52,4 +52,7 @@ class Room(TimestampMixin, Base):
         default=True,
         server_default=text("true"),
         nullable=False
+    )
+    availabilities: Mapped[list["RoomAvailability"]] = relationship(
+    back_populates="room"
     )

@@ -9,7 +9,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base
 from backend.app.models.base import TimestampMixin
@@ -61,4 +61,7 @@ class TimeSlot(TimestampMixin, Base):
         default=True,
         server_default=text("true"),
         nullable=False
+    )
+    room_availabilities: Mapped[list["RoomAvailability"]] = relationship(
+    back_populates="time_slot"
     )
