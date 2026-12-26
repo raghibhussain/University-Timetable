@@ -26,7 +26,8 @@ from backend.app.models import (
     TeacherLeave,
     RoomAvailability,
     RoomMaintenance,
-    Timetable
+    Timetable,
+    ScheduledSession
 )
 
 
