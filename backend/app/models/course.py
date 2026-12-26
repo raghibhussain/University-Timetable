@@ -1,0 +1,62 @@
+
+from sqlalchemy import (
+    String,
+    Integer,
+    Numeric,
+    Text,
+    CheckConstraint,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from backend.app.core.database import Base
+from backend.app.models.base import TimestampMixin
+
+
+class Course(TimestampMixin, Base):
+    __tablename__ = "courses"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "code",
+            name="uq_course_code"
+        ),
+        CheckConstraint(
+            "credit_hours > 0",
+            name="ck_course_credit_hours"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    code: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False
+    )
+
+    title: Mapped[str] = mapped_column(
+        String(200),
+        nullable=False
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    credit_hours: Mapped[float] = mapped_column(
+        Numeric(3, 1),
+        nullable=False
+    )
+
+    course_type: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        default=True,
+        server_default=text("true"),
+        nullable=False
+    )
