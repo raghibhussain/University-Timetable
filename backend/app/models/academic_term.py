@@ -7,7 +7,7 @@ from sqlalchemy import (
     CheckConstraint,
     UniqueConstraint,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column,relationship
 
 from backend.app.core.database import Base
 from backend.app.models.base import TimestampMixin
@@ -69,4 +69,7 @@ class AcademicTerm(TimestampMixin, Base):
         default=True,
         server_default="true",
         nullable=False
+    )
+    course_offerings: Mapped[list["CourseOffering"]] = relationship(
+    back_populates="academic_term"
     )
