@@ -27,7 +27,8 @@ from backend.app.models import (
     RoomAvailability,
     RoomMaintenance,
     Timetable,
-    ScheduledSession
+    ScheduledSession,
+    TimetableGeneration,
 )
 
 

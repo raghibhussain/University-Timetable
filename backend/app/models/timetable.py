@@ -68,3 +68,6 @@ class Timetable(TimestampMixin, Base):
     scheduled_sessions: Mapped[list["ScheduledSession"]] = relationship(
     back_populates="timetable"
     )
+    generation_runs: Mapped[list["TimetableGeneration"]] = relationship(
+    back_populates="timetable"
+    )
