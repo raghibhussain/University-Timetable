@@ -40,3 +40,6 @@ class Department(TimestampMixin, Base):
     programmes: Mapped[list["Programme"]] = relationship(
         back_populates="department"
     )
+    teachers: Mapped[list["Teacher"]] = relationship(
+    back_populates="department"
+   )

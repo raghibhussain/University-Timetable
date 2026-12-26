@@ -1,6 +1,5 @@
-
-from sqlalchemy import String, Text, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import String, Text, ForeignKey, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base
 from backend.app.models.base import TimestampMixin
@@ -10,6 +9,11 @@ class Teacher(TimestampMixin, Base):
     __tablename__ = "teachers"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+
+    department_id: Mapped[int | None] = mapped_column(
+    ForeignKey("departments.id"),
+    nullable=True
+    )
 
     employee_id: Mapped[str] = mapped_column(
         String(50),
@@ -52,4 +56,7 @@ class Teacher(TimestampMixin, Base):
         default=True,
         server_default=text("true"),
         nullable=False
+    )
+    department: Mapped["Department | None"] = relationship(
+    back_populates="teachers"
     )
