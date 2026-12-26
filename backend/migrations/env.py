@@ -24,7 +24,8 @@ from backend.app.models import (
     TeachingAssignment,
     TeacherAvailability,
     TeacherLeave,
-    RoomAvailability
+    RoomAvailability,
+    RoomMaintenance
 )
 
 

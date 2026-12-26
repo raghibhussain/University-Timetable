@@ -56,3 +56,6 @@ class Room(TimestampMixin, Base):
     availabilities: Mapped[list["RoomAvailability"]] = relationship(
     back_populates="room"
     )
+    maintenances: Mapped[list["RoomMaintenance"]] = relationship(
+    back_populates="room"
+    )
