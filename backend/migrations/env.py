@@ -16,7 +16,8 @@ from backend.app.models import (
     Course,
     CurriculumCourse,
     Teacher,
-    Student
+    Student,
+    Room
 )
 
 
