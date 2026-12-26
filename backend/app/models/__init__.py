@@ -6,3 +6,4 @@ from backend.app.models.cohort import Cohort
 from backend.app.models.programme_semester import ProgrammeSemester
 from backend.app.models.course import Course
 from backend.app.models.curriculum_course import CurriculumCourse
+from backend.app.models.teacher import Teacher
