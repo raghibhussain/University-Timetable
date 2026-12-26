@@ -6,7 +6,13 @@ from alembic import context
 from backend.app.core.database import Base, engine
 
 # Import models so SQLAlchemy can discover their tables
-from backend.app.models import Faculty, Department, Programme
+from backend.app.models import (
+    Faculty,
+    Department,
+    Programme,
+    AcademicTerm,
+    Cohort
+    )
 
 
 config = context.config
