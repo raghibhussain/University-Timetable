@@ -31,7 +31,8 @@ from backend.app.models import (
     TimetableGeneration,
     TimetableChangeLog,
     UserAccount,
-    StudentTermRegistration
+    StudentTermRegistration,
+    TeacherPreference
 )
 
 

@@ -73,4 +73,8 @@ class Teacher(TimestampMixin, Base):
     back_populates="teacher",
     uselist=False
     )
+    preference: Mapped["TeacherPreference | None"] = relationship(
+    back_populates="teacher",
+    uselist=False
+    )
     
