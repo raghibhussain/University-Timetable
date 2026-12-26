@@ -21,3 +21,4 @@ from backend.app.models.timetable import Timetable
 from backend.app.models.scheduled_session import ScheduledSession
 from backend.app.models.timetable_generation import TimetableGeneration
 from backend.app.models.timetable_change_log import TimetableChangeLog
+from backend.app.models.user_account import UserAccount

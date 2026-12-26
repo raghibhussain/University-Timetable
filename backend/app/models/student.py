@@ -50,3 +50,7 @@ class Student(TimestampMixin, Base):
     enrolments: Mapped[list["Enrolment"]] = relationship(
     back_populates="student"
     )
+    user_account: Mapped["UserAccount | None"] = relationship(
+    back_populates="student",
+    uselist=False
+    )
