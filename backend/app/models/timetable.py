@@ -71,3 +71,6 @@ class Timetable(TimestampMixin, Base):
     generation_runs: Mapped[list["TimetableGeneration"]] = relationship(
     back_populates="timetable"
     )
+    change_logs: Mapped[list["TimetableChangeLog"]] = relationship(
+    back_populates="timetable"
+    )

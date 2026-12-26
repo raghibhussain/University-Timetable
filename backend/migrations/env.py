@@ -29,6 +29,7 @@ from backend.app.models import (
     Timetable,
     ScheduledSession,
     TimetableGeneration,
+    TimetableChangeLog
 )
 
 
