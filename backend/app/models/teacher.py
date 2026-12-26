@@ -65,4 +65,8 @@ class Teacher(TimestampMixin, Base):
     )
     availabilities: Mapped[list["TeacherAvailability"]] = relationship(
     back_populates="teacher"
-   )
+    )
+    leaves: Mapped[list["TeacherLeave"]] = relationship(
+    back_populates="teacher"
+    )
+    

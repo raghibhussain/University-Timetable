@@ -22,7 +22,8 @@ from backend.app.models import (
     CourseOffering,
     Enrolment,
     TeachingAssignment,
-    TeacherAvailability
+    TeacherAvailability,
+    TeacherLeave
 )
 
 

@@ -14,3 +14,4 @@ from backend.app.models.course_offering import CourseOffering
 from backend.app.models.enrolment import Enrolment
 from backend.app.models.teaching_assignment import TeachingAssignment
 from backend.app.models.teacher_availability import TeacherAvailability
+from backend.app.models.teacher_leave import TeacherLeave
