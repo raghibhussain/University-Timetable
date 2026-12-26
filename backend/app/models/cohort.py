@@ -64,3 +64,6 @@ class Cohort(TimestampMixin, Base):
     programme: Mapped["Programme"] = relationship(
         back_populates="cohorts"
     )
+    students: Mapped[list["Student"]] = relationship(
+        back_populates="cohort"
+    )

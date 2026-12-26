@@ -11,8 +11,13 @@ from backend.app.models import (
     Department,
     Programme,
     AcademicTerm,
-    Cohort
-    )
+    Cohort,
+    ProgrammeSemester,
+    Course,
+    CurriculumCourse,
+    Teacher,
+    Student
+)
 
 
 config = context.config
