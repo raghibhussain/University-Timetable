@@ -56,3 +56,6 @@ class CourseOffering(TimestampMixin, Base):
     curriculum_course: Mapped["CurriculumCourse"] = relationship(
         back_populates="course_offerings"
     )
+    enrolments: Mapped[list["Enrolment"]] = relationship(
+    back_populates="course_offering"
+   )

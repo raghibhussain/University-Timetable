@@ -11,3 +11,4 @@ from backend.app.models.student import Student
 from backend.app.models.room import Room
 from backend.app.models.time_slot import TimeSlot
 from backend.app.models.course_offering import CourseOffering
+from backend.app.models.enrolment import Enrolment
