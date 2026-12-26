@@ -20,7 +20,8 @@ from backend.app.models import (
     Room,
     TimeSlot,
     CourseOffering,
-    Enrolment
+    Enrolment,
+    TeachingAssignment,
 )
 
 
