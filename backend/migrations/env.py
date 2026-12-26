@@ -32,7 +32,8 @@ from backend.app.models import (
     TimetableChangeLog,
     UserAccount,
     StudentTermRegistration,
-    TeacherPreference
+    TeacherPreference,
+    CohortTermWorkingDay
 )
 
 

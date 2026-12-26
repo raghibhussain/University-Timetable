@@ -79,3 +79,6 @@ class AcademicTerm(TimestampMixin, Base):
     student_registrations: Mapped[list["StudentTermRegistration"]] = relationship(
     back_populates="academic_term"
     ) 
+    cohort_working_days: Mapped[list["CohortTermWorkingDay"]] = relationship(
+    back_populates="academic_term"
+    )

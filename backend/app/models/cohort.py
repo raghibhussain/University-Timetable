@@ -70,3 +70,6 @@ class Cohort(TimestampMixin, Base):
     course_offerings: Mapped[list["CourseOffering"]] = relationship(
     back_populates="cohort"
     )
+    term_working_days: Mapped[list["CohortTermWorkingDay"]] = relationship(
+    back_populates="cohort"
+    )

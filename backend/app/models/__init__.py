@@ -24,3 +24,4 @@ from backend.app.models.timetable_change_log import TimetableChangeLog
 from backend.app.models.user_account import UserAccount
 from backend.app.models.student_term_registration import StudentTermRegistration
 from backend.app.models.teacher_preference import TeacherPreference
+from backend.app.models.cohort_term_working_day import CohortTermWorkingDay
