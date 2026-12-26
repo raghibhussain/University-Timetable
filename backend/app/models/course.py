@@ -8,7 +8,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base
 from backend.app.models.base import TimestampMixin
@@ -60,3 +60,7 @@ class Course(TimestampMixin, Base):
         server_default=text("true"),
         nullable=False
     )
+    curriculum_courses: Mapped[list["CurriculumCourse"]] = relationship(
+    back_populates="course"
+    )
+    
