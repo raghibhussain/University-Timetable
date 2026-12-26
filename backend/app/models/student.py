@@ -54,3 +54,6 @@ class Student(TimestampMixin, Base):
     back_populates="student",
     uselist=False
     )
+    term_registrations: Mapped[list["StudentTermRegistration"]] = relationship(
+    back_populates="student"
+    )

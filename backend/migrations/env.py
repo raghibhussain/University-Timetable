@@ -30,7 +30,8 @@ from backend.app.models import (
     ScheduledSession,
     TimetableGeneration,
     TimetableChangeLog,
-    UserAccount
+    UserAccount,
+    StudentTermRegistration
 )
 
 

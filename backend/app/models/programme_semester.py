@@ -43,4 +43,7 @@ class ProgrammeSemester(TimestampMixin, Base):
     )
     curriculum_courses: Mapped[list["CurriculumCourse"]] = relationship(
     back_populates="programme_semester"
-   )
+    )
+    student_registrations: Mapped[list["StudentTermRegistration"]] = relationship(
+    back_populates="programme_semester"
+    )
