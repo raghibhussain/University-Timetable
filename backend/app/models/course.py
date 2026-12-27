@@ -26,6 +26,18 @@ class Course(TimestampMixin, Base):
             "credit_hours > 0",
             name="ck_course_credit_hours"
         ),
+        CheckConstraint(
+            "theory_credit_hours >= 0",
+            name="ck_course_theory_credits"
+        ),
+        CheckConstraint(
+            "practical_credit_hours >= 0",
+            name="ck_course_practical_credits"
+        ),
+        CheckConstraint(
+            "credit_hours = theory_credit_hours + practical_credit_hours",
+            name="ck_course_credit_breakdown"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -46,6 +58,15 @@ class Course(TimestampMixin, Base):
     )
 
     credit_hours: Mapped[float] = mapped_column(
+        Numeric(3, 1),
+        nullable=False
+    )
+    theory_credit_hours: Mapped[float] = mapped_column(
+        Numeric(3, 1),
+        nullable=False
+    )
+    
+    practical_credit_hours: Mapped[float] = mapped_column(
         Numeric(3, 1),
         nullable=False
     )

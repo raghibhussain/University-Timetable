@@ -37,6 +37,10 @@ class TimeSlot(TimestampMixin, Base):
             "end_time > start_time",
             name="ck_time_slot_time_range"
         ),
+        CheckConstraint(
+            "end_time = start_time + INTERVAL '1 hour'",
+            name="ck_time_slot_one_hour"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

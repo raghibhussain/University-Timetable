@@ -24,10 +24,21 @@ class TimeSlotCreate(BaseModel):
             raise ValueError(
                 "Time must be between 08:30 and 17:30"
             )
-
+    
         if self.end_time <= self.start_time:
             raise ValueError("End time must be after start time")
-
+    
+        duration_minutes = (
+            self.end_time.hour * 60 + self.end_time.minute
+        ) - (
+            self.start_time.hour * 60 + self.start_time.minute
+        )
+    
+        if duration_minutes != 60:
+            raise ValueError(
+                "Every timetable slot must have exactly 60 minutes."
+            )
+    
         return self
 
 

@@ -64,7 +64,15 @@ def update_course(
 
     update_data = course_data.model_dump(exclude_unset=True)
 
-    for field in ("code", "title", "credit_hours", "course_type", "is_active"):
+    for field in ( 
+        "code",
+        "title",
+        "credit_hours",
+        "theory_credit_hours",
+        "practical_credit_hours",
+        "course_type",
+        "is_active",
+    ):
         if field in update_data and update_data[field] is None:
             raise HTTPException(
                 status_code=422,

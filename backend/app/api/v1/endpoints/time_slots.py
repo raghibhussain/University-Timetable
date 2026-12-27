@@ -26,13 +26,25 @@ def validate_effective_time_range(start_time: time, end_time: time):
     ):
         raise HTTPException(
             status_code=422,
-            detail="Time must be between 08:30 and 17:30"
+            detail="Time must be between 08:30 and 17:30",
         )
 
     if end_time <= start_time:
         raise HTTPException(
             status_code=422,
-            detail="End time must be after start time"
+            detail="End time must be after start time",
+        )
+
+    duration_minutes = (
+        end_time.hour * 60 + end_time.minute
+    ) - (
+        start_time.hour * 60 + start_time.minute
+    )
+
+    if duration_minutes != 60:
+        raise HTTPException(
+            status_code=422,
+            detail="Every timetable slot must have exactly 60 minutes.",
         )
 
 
@@ -100,6 +112,19 @@ def update_time_slot(
         raise HTTPException(status_code=404, detail="Time slot not found")
 
     update_data = time_slot_data.model_dump(exclude_unset=True)
+
+    for field in (
+        "day_of_week",
+        "label",
+        "start_time",
+        "end_time",
+        "is_active",
+    ):
+        if field in update_data and update_data[field] is None:
+            raise HTTPException(
+                status_code=422,
+                detail=f"{field} cannot be null.",
+            )
 
     effective_start = update_data.get("start_time", time_slot.start_time)
     effective_end = update_data.get("end_time", time_slot.end_time)
