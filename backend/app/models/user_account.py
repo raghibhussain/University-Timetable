@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from sqlalchemy import (
@@ -28,8 +27,8 @@ class UserAccount(TimestampMixin, Base):
         ),
         CheckConstraint(
             "(role = 'Admin' AND teacher_id IS NULL AND student_id IS NULL) OR "
-            "(role = 'Teacher' AND teacher_id IS NOT NULL AND student_id IS NULL) OR "
-            "(role = 'Student' AND student_id IS NOT NULL AND teacher_id IS NULL)",
+            "(role = 'Teacher' AND student_id IS NULL) OR "
+            "(role = 'Student' AND teacher_id IS NULL)",
             name="ck_user_account_role_link"
         ),
     )
@@ -42,9 +41,23 @@ class UserAccount(TimestampMixin, Base):
         nullable=False
     )
 
-    password_hash: Mapped[str] = mapped_column(
+    # NULL until the user sets a password from the emailed setup link.
+    password_hash: Mapped[str | None] = mapped_column(
         String(255),
-        nullable=False
+        nullable=True
+    )
+
+    # Random one-time token sent in the setup email. Cleared after the password is set.
+    setup_token: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+        unique=True,
+        index=True
+    )
+
+    setup_token_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
     )
 
     role: Mapped[str] = mapped_column(

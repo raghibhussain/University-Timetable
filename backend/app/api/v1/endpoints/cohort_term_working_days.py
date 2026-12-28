@@ -14,6 +14,9 @@ from backend.app.schemas.cohort_term_working_day import (
 )
 from backend.app.services import cohort_term_working_day_service as service
 
+from backend.app.models.scheduled_session import ScheduledSession
+from backend.app.models.course_offering import CourseOffering
+
 
 router = APIRouter(
     prefix="/cohort-term-working-days",
@@ -66,7 +69,12 @@ def list_working_days(
             CohortTermWorkingDay.academic_term_id == academic_term_id
         )
 
-    return query.offset(skip).limit(limit).all()
+    return query.order_by(
+        CohortTermWorkingDay.cohort_id,
+        CohortTermWorkingDay.academic_term_id,
+        CohortTermWorkingDay.day_of_week,
+        CohortTermWorkingDay.id,
+    ).offset(skip).limit(limit).all()
 
 
 @router.get("/{working_day_id}", response_model=CohortTermWorkingDayResponse)
@@ -92,6 +100,13 @@ def update_working_day(
     db: Session = Depends(get_db),
 ):
     record = service.get_cohort_term_working_day(db, working_day_id)
+
+    for field, value in updates.items():
+        if value is None:
+            raise HTTPException(
+                status_code=422,
+                detail=f"{field} cannot be null",
+            )
 
     if not record:
         raise HTTPException(
@@ -143,5 +158,30 @@ def delete_working_day(
             detail="Cohort term working day not found",
         )
 
+    scheduled_session = (
+        db.query(ScheduledSession.id)
+        .join(
+            CourseOffering,
+            ScheduledSession.course_offering_id == CourseOffering.id,
+        )
+        .filter(
+            CourseOffering.cohort_id == record.cohort_id,
+            CourseOffering.academic_term_id == record.academic_term_id,
+            ScheduledSession.day_of_week == record.day_of_week,
+        )
+        .first()
+    )
+
+    if scheduled_session:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Cannot delete this working day because scheduled "
+                "sessions exist for this cohort, term and day. "
+                "Move or remove those sessions first."
+            ),
+        )
+
     service.delete_cohort_term_working_day(db, record)
+
     return None

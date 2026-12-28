@@ -1,12 +1,27 @@
+import secrets
+from datetime import datetime, timedelta, timezone
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.app.models.user_account import UserAccount
+from backend.app.core.config import settings
 from backend.app.core.password import hash_password
+from backend.app.models.user_account import UserAccount
 
 
 def create_user_account(db: Session, data: dict):
-    data["password_hash"] = hash_password(data.pop("password"))
+    password = data.pop("password", None)
+
+    if password:
+        data["password_hash"] = hash_password(password)
+        data["setup_token"] = None
+        data["setup_token_expires_at"] = None
+    else:
+        data["password_hash"] = None
+        data["setup_token"] = secrets.token_urlsafe(32)
+        data["setup_token_expires_at"] = datetime.now(timezone.utc) + timedelta(
+            hours=settings.PASSWORD_SETUP_EXPIRE_HOURS
+        )
 
     record = UserAccount(**data)
 
@@ -55,6 +70,8 @@ def update_user_account(
 
         if password is not None:
             updates["password_hash"] = hash_password(password)
+            updates["setup_token"] = None
+            updates["setup_token_expires_at"] = None
 
     for key, value in updates.items():
         setattr(record, key, value)

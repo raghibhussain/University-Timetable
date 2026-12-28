@@ -46,3 +46,49 @@ def update_cohort_term_working_day(
 def delete_cohort_term_working_day(db: Session, record: CohortTermWorkingDay):
     db.delete(record)
     db.commit()
+
+def get_configured_working_days(
+    db: Session,
+    cohort_id: int,
+    academic_term_id: int,
+) -> set[int]:
+    """
+    Return configured working days for a cohort and academic term.
+
+    Raises ValueError if no working days are configured.
+    """
+
+    working_days = {
+        record.day_of_week
+        for record in db.query(CohortTermWorkingDay).filter(
+            CohortTermWorkingDay.cohort_id == cohort_id,
+            CohortTermWorkingDay.academic_term_id == academic_term_id,
+        ).all()
+    }
+
+    if not working_days:
+        raise ValueError(
+            f"No working days configured for cohort {cohort_id} "
+            f"in academic term {academic_term_id}"
+        )
+
+    return working_days
+
+
+def validate_session_day(
+    day_of_week: int,
+    working_days: set[int],
+) -> None:
+    """
+    Ensure a scheduled session uses a configured working day.
+    """
+
+    if day_of_week not in range(6):
+        raise ValueError(
+            "Sunday or an invalid day cannot have scheduled sessions"
+        )
+
+    if day_of_week not in working_days:
+        raise ValueError(
+            f"Day {day_of_week} is not configured as a working day"
+        )

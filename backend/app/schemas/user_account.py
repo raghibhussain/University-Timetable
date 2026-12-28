@@ -9,7 +9,6 @@ UserRole = Literal["Admin", "Teacher", "Student"]
 
 class UserAccountCreate(BaseModel):
     email: str = Field(min_length=5, max_length=150)
-    password: str = Field(min_length=8, max_length=128)
     role: UserRole
     teacher_id: int | None = Field(default=None, gt=0)
     student_id: int | None = Field(default=None, gt=0)

@@ -14,7 +14,7 @@ from backend.app.schemas.user_account import (
     UserAccountRead,
 )
 
-from backend.app.services import user_account_service as service
+from backend.app.services import email_service, user_account_service as service
 
 
 router = APIRouter(
@@ -37,26 +37,26 @@ def validate_account_link(
             )
 
     elif role == "Teacher":
-        if teacher_id is None or student_id is not None:
+        if student_id is not None:
             raise HTTPException(
                 status_code=422,
-                detail="Teacher account requires teacher_id only",
+                detail="Teacher account cannot be linked to a student",
             )
 
-        if not db.get(Teacher, teacher_id):
+        if teacher_id is not None and not db.get(Teacher, teacher_id):
             raise HTTPException(
                 status_code=404,
                 detail="Teacher not found",
             )
 
     elif role == "Student":
-        if student_id is None or teacher_id is not None:
+        if teacher_id is not None:
             raise HTTPException(
                 status_code=422,
-                detail="Student account requires student_id only",
+                detail="Student account cannot be linked to a teacher",
             )
 
-        if not db.get(Student, student_id):
+        if student_id is not None and not db.get(Student, student_id):
             raise HTTPException(
                 status_code=404,
                 detail="Student not found",
@@ -82,13 +82,22 @@ def create_user_account(
     )
 
     try:
-        return service.create_user_account(db, data)
+        record = service.create_user_account(db, data)
     except IntegrityError:
         db.rollback()
         raise HTTPException(
             status_code=409,
             detail="Email or teacher/student account already exists",
         )
+
+    # Send the one-time setup link. Delivery failure is logged and does not undo the account.
+    if record.setup_token:
+        email_service.send_password_setup_email(
+            record.email,
+            email_service.build_password_setup_url(record.setup_token),
+        )
+
+    return record
 
 
 @router.get(

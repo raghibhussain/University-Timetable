@@ -1,22 +1,29 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from backend.app.api.v1.endpoints import( 
-    academic_terms, 
-    cohorts, 
-    courses, 
-    curriculum_courses, 
-    enrolments, 
-    faculties, 
-    departments, 
-    programme_semesters, 
-    programmes, 
-    students, 
-    teachers, 
-    rooms, 
+from backend.app.api.deps import (
+    require_admin,
+    require_teacher_or_admin,
+)
+from backend.app.api.v1.endpoints import (
+    academic_terms,
+    ai,
+    auth,
+    cohorts,
+    courses,
+    curriculum_courses,
+    enrolments,
+    faculties,
+    departments,
+    me,
+    programme_semesters,
+    programmes,
+    students,
+    teachers,
+    rooms,
     teaching_assignments,
-    time_slots, 
-    course_offerings, 
-    student_term_registrations, 
+    time_slots,
+    course_offerings,
+    student_term_registrations,
     teacher_preferences,
     teacher_leaves,
     teacher_availabilities,
@@ -27,35 +34,56 @@ from backend.app.api.v1.endpoints import(
     scheduled_sessions,
     timetable_generation_runs,
     timetable_change_logs,
-    user_accounts
+    user_accounts,
 )
 
 api_router = APIRouter()
 
-api_router.include_router(faculties.router)
-api_router.include_router(departments.router)
-api_router.include_router(programmes.router)
-api_router.include_router(academic_terms.router)
-api_router.include_router(cohorts.router)
-api_router.include_router(programme_semesters.router)
-api_router.include_router(courses.router)
-api_router.include_router(curriculum_courses.router)
-api_router.include_router(students.router)
-api_router.include_router(teachers.router)
-api_router.include_router(rooms.router)
-api_router.include_router(time_slots.router)
-api_router.include_router(course_offerings.router)
-api_router.include_router(enrolments.router)
-api_router.include_router(student_term_registrations.router)
-api_router.include_router(teaching_assignments.router)
-api_router.include_router(teacher_availabilities.router)
-api_router.include_router(teacher_leaves.router)
-api_router.include_router(teacher_preferences.router)
-api_router.include_router(room_availabilities.router)
-api_router.include_router(room_maintenances.router)
-api_router.include_router(cohort_term_working_days.router)
-api_router.include_router(timetables.router)
-api_router.include_router(scheduled_sessions.router)
-api_router.include_router(timetable_generation_runs.router)
-api_router.include_router(timetable_change_logs.router)
-api_router.include_router(user_accounts.router)
+# Public: login and token verification.
+api_router.include_router(auth.router)
+
+# Shared role-aware dashboards and AI assistant.
+api_router.include_router(me.router)
+api_router.include_router(ai.router)
+
+# Admin-only management resources (every request needs an Admin token).
+admin_only_routers = [
+    faculties.router,
+    departments.router,
+    programmes.router,
+    academic_terms.router,
+    cohorts.router,
+    programme_semesters.router,
+    courses.router,
+    curriculum_courses.router,
+    students.router,
+    teachers.router,
+    rooms.router,
+    time_slots.router,
+    course_offerings.router,
+    enrolments.router,
+    student_term_registrations.router,
+    teaching_assignments.router,
+    teacher_availabilities.router,
+    teacher_leaves.router,
+    room_availabilities.router,
+    room_maintenances.router,
+    cohort_term_working_days.router,
+    timetables.router,
+    scheduled_sessions.router,
+    timetable_generation_runs.router,
+    timetable_change_logs.router,
+    user_accounts.router,
+]
+
+for resource_router in admin_only_routers:
+    api_router.include_router(
+        resource_router,
+        dependencies=[Depends(require_admin)],
+    )
+
+# Teachers can view and edit only their own preferences (checked inside the router).
+api_router.include_router(
+    teacher_preferences.router,
+    dependencies=[Depends(require_teacher_or_admin)],
+)
