@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { chatWithAI, fetchAIHealth } from "@/services/dashboard";
 import { ApiError } from "@/utils/api";
+import { STORAGE_KEYS } from "@/utils/endpoints";
 import { EmptyState, Spinner } from "@/components/ui";
 import type { AIChatTurn, AIHealth, AIMode, Role } from "@/types/api";
 
@@ -101,11 +102,85 @@ function modesForRole(role: Role): ModeConfig[] {
 }
 
 const MAX_HISTORY = 10;
+const MAX_STORED_MESSAGES = 100;
+
+function chatStorageKey(role: Role): string {
+  let userId = "guest";
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.user);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { id?: number | string };
+      if (parsed?.id !== undefined) userId = String(parsed.id);
+    }
+  } catch {
+    // Use the guest key when saved user data is missing or blocked.
+  }
+
+  return `ut_ai_chat_${role}_${userId}`;
+}
+
+function loadStoredMessages(role: Role): AIChatTurn[] {
+  if (typeof window === "undefined") return [];
+
+  try {
+    const raw = window.localStorage.getItem(chatStorageKey(role));
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed
+      .filter(
+        (item): item is AIChatTurn =>
+          !!item &&
+          typeof item === "object" &&
+          (item as AIChatTurn).role !== undefined &&
+          ((item as AIChatTurn).role === "user" || (item as AIChatTurn).role === "assistant") &&
+          typeof (item as AIChatTurn).content === "string",
+      )
+      .slice(-MAX_STORED_MESSAGES);
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredMessages(role: Role, messages: AIChatTurn[]) {
+  if (typeof window === "undefined") return;
+
+  try {
+    if (messages.length === 0) {
+      window.localStorage.removeItem(chatStorageKey(role));
+    } else {
+      window.localStorage.setItem(
+        chatStorageKey(role),
+        JSON.stringify(messages.slice(-MAX_STORED_MESSAGES)),
+      );
+    }
+  } catch {
+    // Storage can be blocked by browser privacy settings. The chat still works in memory.
+  }
+}
+
+function modeStorageKey(role: Role): string {
+  return `ut_ai_mode_${role}`;
+}
+
+function loadStoredMode(role: Role): AIMode | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const value = window.localStorage.getItem(modeStorageKey(role));
+    const modes = modesForRole(role);
+    return modes.some((item) => item.id === value) ? (value as AIMode) : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function AIAssistant({ role, compact = false }: AIAssistantProps) {
   const modes = modesForRole(role);
-  const [mode, setMode] = useState<AIMode>(modes[0].id);
-  const [messages, setMessages] = useState<AIChatTurn[]>([]);
+  const [mode, setMode] = useState<AIMode>(() => loadStoredMode(role) ?? modes[0].id);
+  const [messages, setMessages] = useState<AIChatTurn[]>(() => loadStoredMessages(role));
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -134,6 +209,19 @@ export default function AIAssistant({ role, compact = false }: AIAssistantProps)
 
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    saveStoredMessages(role, messages);
+  }, [role, messages]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(modeStorageKey(role), mode);
+    } catch {
+      // Ignore blocked storage.
+    }
+  }, [role, mode]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });

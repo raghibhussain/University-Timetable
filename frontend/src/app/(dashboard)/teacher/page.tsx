@@ -25,7 +25,9 @@ export default function TeacherDashboardPage() {
 
     Promise.all([
       fetchMySummary(controller.signal),
-      listResource<ResourceRow>("teacher-preferences", { limit: 10, teacher_id: user?.teacher_id ?? undefined }),
+      user?.teacher_id
+        ? listResource<ResourceRow>("teacher-preferences", { limit: 10, teacher_id: user.teacher_id })
+        : Promise.resolve([] as ResourceRow[]),
     ])
       .then(([summary, preferences]) => {
         setStats(summary.stats);
@@ -75,8 +77,10 @@ export default function TeacherDashboardPage() {
           <StatCard label="Weekly classes" value={stats.weekly_sessions ?? 0} hint="Published timetable" />
           <StatCard
             label="Preferences"
-            value={preferenceChecked ? (preference ? "Set" : "Not set") : "…"}
-            hint="Used by the scheduler"
+            value={
+              !user?.teacher_id ? "Not linked" : preferenceChecked ? (preference ? "Set" : "Not set") : "…"
+            }
+            hint={user?.teacher_id ? "Used by the scheduler" : "No teacher profile linked"}
           />
           <StatCard label="Pending leaves" value={stats.pending_leaves ?? 0} hint="Awaiting approval" />
         </div>
@@ -92,12 +96,19 @@ export default function TeacherDashboardPage() {
                 <div className="card-title">My teaching preferences</div>
                 <div className="card-subtitle">Preferred period, daily load and class pattern</div>
               </div>
-              <Link href="/teacher/preferences" className="btn btn-secondary btn-sm">
-                {preference ? "Edit" : "Set preferences"}
-              </Link>
+              {user?.teacher_id ? (
+                <Link href="/teacher/preferences" className="btn btn-secondary btn-sm">
+                  {preference ? "Edit" : "Set preferences"}
+                </Link>
+              ) : null}
             </div>
             <div className="card-body">
-              {preference ? (
+              {!user?.teacher_id ? (
+                <p style={{ color: "var(--muted)" }}>
+                  Your account is not linked to a teacher profile yet. Ask an administrator to link it to your
+                  teacher record. Preferences are available after that.
+                </p>
+              ) : preference ? (
                 <dl className="kv">
                   <dt>Preferred period</dt>
                   <dd>
