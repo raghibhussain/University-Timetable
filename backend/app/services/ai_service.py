@@ -238,7 +238,9 @@ def build_context(db: Session, user: UserAccount) -> str:
                     {
                         "building": r.building,
                         "room": r.room_number,
+                        "name": r.name,
                         "type": r.room_type,
+                        "floor": r.floor,
                         "capacity": r.capacity,
                     }
                     for r in db.query(Room).order_by(Room.building, Room.room_number).all()
@@ -412,10 +414,12 @@ def _admin_answer(db: Session, user: UserAccount, topic: str) -> str:
         rooms = db.query(Room).order_by(Room.building, Room.room_number).all()
         if not rooms:
             return "The database has 0 rooms. There are no room records."
-        lines = [
-            f"{r.building} {r.room_number} — {r.room_type}, capacity {r.capacity}"
-            for r in rooms
-        ]
+        lines = []
+        for r in rooms:
+            label = r.name if r.name and r.name != r.room_number else r.room_number
+            floor = f", floor {r.floor}" if r.floor is not None else ""
+            capacity = f"capacity {r.capacity}" if r.capacity is not None else "capacity not published"
+            lines.append(f"{r.building} {label} — {r.room_type}{floor}, {capacity}")
         return f"The database has {len(rooms)} rooms:\n" + _numbered(lines, 60)
 
     if topic == "programme":

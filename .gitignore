@@ -12,6 +12,7 @@ __pycache__/
 .env.*
 !.env.example
 .jwt_secret
+uit_faculty_accounts.csv
 
 # Testing and coverage
 .pytest_cache/

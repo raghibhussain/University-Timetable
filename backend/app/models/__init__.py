@@ -25,3 +25,7 @@ from backend.app.models.user_account import UserAccount
 from backend.app.models.student_term_registration import StudentTermRegistration
 from backend.app.models.teacher_preference import TeacherPreference
 from backend.app.models.cohort_term_working_day import CohortTermWorkingDay
+from backend.app.models.academic_calendar_rule import AcademicCalendarRule
+from backend.app.models.data_quality_note import DataQualityNote
+from backend.app.models.source_url import SourceUrl
+from backend.app.models.curriculum_note import CurriculumNote

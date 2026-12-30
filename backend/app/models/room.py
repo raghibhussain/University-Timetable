@@ -1,5 +1,4 @@
-
-from sqlalchemy import String, Integer, CheckConstraint, UniqueConstraint, text
+from sqlalchemy import String, Integer, CheckConstraint, UniqueConstraint, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base
@@ -16,7 +15,7 @@ class Room(TimestampMixin, Base):
             name="uq_room_building_number"
         ),
         CheckConstraint(
-            "capacity > 0",
+            "capacity IS NULL OR capacity > 0",
             name="ck_room_capacity"
         ),
     )
@@ -38,13 +37,48 @@ class Room(TimestampMixin, Base):
         nullable=False
     )
 
-    capacity: Mapped[int] = mapped_column(
+    name: Mapped[str | None] = mapped_column(
+        String(150),
+        nullable=True
+    )
+
+    capacity: Mapped[int | None] = mapped_column(
         Integer,
-        nullable=False
+        nullable=True
     )
 
     floor: Mapped[int | None] = mapped_column(
         Integer,
+        nullable=True
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    equipment: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    other_facilities: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    lab_in_charge: Mapped[str | None] = mapped_column(
+        String(120),
+        nullable=True
+    )
+
+    system_count: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True
+    )
+
+    capacity_note: Mapped[str | None] = mapped_column(
+        Text,
         nullable=True
     )
 

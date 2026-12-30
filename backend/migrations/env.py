@@ -33,7 +33,11 @@ from backend.app.models import (
     UserAccount,
     StudentTermRegistration,
     TeacherPreference,
-    CohortTermWorkingDay
+    CohortTermWorkingDay,
+    AcademicCalendarRule,
+    DataQualityNote,
+    SourceUrl,
+    CurriculumNote,
 )
 
 
